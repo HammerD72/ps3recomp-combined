@@ -24,9 +24,12 @@ static void busy_milliseconds(double milliseconds)
 
 static void convert(uint64_t counter, uint64_t frequency)
 {
+    /* Read at run time, so a missing zero-rate guard divides by zero here
+     * instead of being folded away by the compiler. */
+    volatile uint64_t c = counter, f = frequency;
     printf("[SPURS_NOTIFY_WAIT] convert counter=%llu frequency=%llu units=%llu\n",
            (unsigned long long)counter, (unsigned long long)frequency,
-           (unsigned long long)spurs_kernel_100ns(counter, frequency));
+           (unsigned long long)spurs_kernel_100ns(c, f));
 }
 
 /* One wait on the timer; prints the elapsed time and the wait result. */
