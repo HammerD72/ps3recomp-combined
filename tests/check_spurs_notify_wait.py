@@ -185,9 +185,11 @@ def verify(exe):
     elapsed = sorted(int(fields['elapsed']) for fields in busy)
     assert elapsed[0] >= 15000, elapsed
     assert sum(value < TICK for value in elapsed) >= 4, elapsed
-    # Off Windows a millisecond tick also stays below TICK; a performance
-    # counter reads sub-millisecond steps, a millisecond clock never does.
-    assert sum(value % 10000 != 0 for value in elapsed) >= 4, elapsed
+    # Off Windows a millisecond tick also stays below TICK: a 0.3 ms busy wait
+    # reads 0 or 10000 on a millisecond clock, about 3000 on the counter.
+    fine = of_kind(records, 'fine')
+    assert len(fine) == 8, records
+    assert sum(2000 <= int(fields['elapsed']) < 10000 for fields in fine) >= 4, fine
 
     # The timer ends a wait at its deadline, below the tick.
     timer, = of_kind(records, 'timer')

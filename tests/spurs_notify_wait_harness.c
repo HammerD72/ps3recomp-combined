@@ -101,6 +101,16 @@ int main(void)
                (unsigned long long)(after - before), before <= after);
     }
 
+    /* The clock steps below a millisecond: two reads around a 0.3 ms busy
+     * wait differ by about 0.3 ms. */
+    for (int i = 0; i < 8; i++) {
+        uint64_t before = spurs_kernel_now();
+        busy_milliseconds(0.3);
+        uint64_t after = spurs_kernel_now();
+        printf("[SPURS_NOTIFY_WAIT] fine index=%d elapsed=%llu\n", i,
+               (unsigned long long)(after - before));
+    }
+
     HANDLE timer = spurs_poll_timer_create();
     printf("[SPURS_NOTIFY_WAIT] timer created=%d\n", timer != NULL);
     if (!timer) return 1;
