@@ -28,6 +28,9 @@ static DWORD fixture_wait_multiple(DWORD count, const HANDLE* handles, BOOL all,
         if ((uintptr_t)handles[i] == atomic_load(&fixture_park_timer)) atomic_store(&fixture_parked, 1);
     return WaitForMultipleObjects(count, handles, all, ms);
 }
+#ifndef _WIN32
+typedef void* PTIMERAPCROUTINE;   /* the platform shim takes the routine as void* */
+#endif
 static BOOL fixture_set_timer(HANDLE handle, const LARGE_INTEGER* due, LONG period,
                               PTIMERAPCROUTINE completion, LPVOID arg, BOOL resume) {
     if ((uintptr_t)handle == atomic_load(&fixture_park_timer) && due->QuadPart == -1)
